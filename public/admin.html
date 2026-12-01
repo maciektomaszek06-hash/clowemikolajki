@@ -1,6 +1,48 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel organizatora</title><link rel="stylesheet" href="/style.css"></head><body><main class="wrap"><h1>Panel organizatora</h1><p>Wpisz hasło organizatora.</p><input id="pw" type="password" placeholder="Hasło"><button id="load">Pokaż uczestników</button><button id="draw">Losuj i wyślij e-maile</button><button id="retry">Ponów niewysłane e-maile</button><p id="out"></p><ul id="people"></ul><script>
-const pw=()=>document.querySelector("#pw").value,out=document.querySelector("#out"),headers=()=>({"x-admin-password":pw()});
-document.querySelector("#load").onclick=async()=>{const r=await fetch("/api/admin/participants",{headers:headers()}),d=await r.json();out.textContent=r.ok?"Liczba uczestników: "+d.participants.length:d.error;document.querySelector("#people").textContent=r.ok?d.participants.map(p=>p.name+" — "+p.email).join("\\n"):"";};
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel organizatora</title><link rel="stylesheet" href="/style.css">
+<style>
+.people{list-style:none;padding:0}.person{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ddd}.person-info{min-width:0;overflow-wrap:anywhere}.delete{background:#b42318;color:white;border:0;border-radius:8px;padding:9px 12px;cursor:pointer;flex-shrink:0}.hint{font-size:.92rem;color:#666}
+</style>
+</head>
+<body><main class="wrap">
+<h1>Panel organizatora</h1><p>Wpisz hasło organizatora.</p>
+<input id="pw" type="password" placeholder="Hasło organizatora" autocomplete="current-password">
+<button id="load">Pokaż uczestników</button>
+<button id="draw">Losuj i wyślij e-maile</button>
+<button id="retry">Ponów niewysłane e-maile</button>
+<p id="out" role="status"></p><p class="hint">Możesz usuwać uczestników przed losowaniem. Po losowaniu lista zostaje zablokowana, aby nie zmieniać wyników.</p>
+<ul id="people" class="people"></ul>
+<script>
+const pw=()=>document.querySelector("#pw").value;
+const out=document.querySelector("#out");
+const headers=()=>({"x-admin-password":pw()});
+const people=document.querySelector("#people");
+async function loadPeople(){
+ const r=await fetch("/api/admin/participants",{headers:headers()});
+ const d=await r.json();
+ if(!r.ok){out.textContent=d.error||"Nie udało się pobrać listy.";return;}
+ out.textContent="Liczba uczestników: "+d.participants.length;
+ people.replaceChildren();
+ for(const p of d.participants){
+  const li=document.createElement("li");li.className="person";
+  const info=document.createElement("span");info.className="person-info";info.textContent=p.name+" — "+p.email;
+  const btn=document.createElement("button");btn.className="delete";btn.textContent="Usuń";
+  btn.addEventListener("click",async()=>{
+   if(!confirm("Czy na pewno usunąć uczestnika "+p.name+" ("+p.email+")? Tej operacji nie można cofnąć."))return;
+   btn.disabled=true;
+   try{
+    const response=await fetch("/api/admin/participants/"+encodeURIComponent(p.id),{method:"DELETE",headers:headers()});
+    const result=await response.json();out.textContent=result.message||result.error||"Błąd.";
+    if(response.ok)await loadPeople();else btn.disabled=false;
+   }catch{out.textContent="Błąd połączenia z serwerem.";btn.disabled=false;}
+  });
+  li.append(info,btn);people.append(li);
+ }
+}
+document.querySelector("#load").onclick=loadPeople;
 document.querySelector("#draw").onclick=async()=>{if(!confirm("Losowanie jest nieodwracalne. Kontynuować?"))return;const r=await fetch("/api/admin/draw",{method:"POST",headers:headers()}),d=await r.json();out.textContent=d.message||d.error;};
 document.querySelector("#retry").onclick=async()=>{const r=await fetch("/api/admin/retry-emails",{method:"POST",headers:headers()}),d=await r.json();out.textContent=d.message||d.error;};
 </script></main></body></html>
