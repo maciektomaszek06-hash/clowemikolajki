@@ -1,0 +1,4 @@
+create extension if not exists pgcrypto;
+create table if not exists public.participants (id uuid primary key default gen_random_uuid(), name text not null, email text not null unique, wishlist text not null default '', consent boolean not null default false, created_at timestamptz not null default now());
+create table if not exists public.draws (id uuid primary key, created_at timestamptz not null default now());
+create table if not exists public.assignments (id uuid primary key default gen_random_uuid(), draw_id uuid not null references public.draws(id) on delete cascade, giver_id uuid not null references public.participants(id), receiver_id uuid not null references public.participants(id), email_sent boolean not null default false, email_error text, unique(draw_id,giver_id), unique(draw_id,receiver_id), check(giver_id<>receiver_id));
