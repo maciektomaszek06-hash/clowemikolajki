@@ -10,7 +10,7 @@
 <body><main class="wrap">
 <h1>Panel organizatora</h1><p>Wpisz hasło organizatora.</p>
 <input id="pw" type="password" placeholder="Hasło organizatora" autocomplete="current-password">
-<button id="load">Pokaż uczestników</button>
+<button id="load">Pokaż uczestników</button>\n<section><h2>Zapisy</h2><p id="registrationStatus" class="hint">Sprawdzam status zapisów…</p><button id="openRegistration" type="button">Otwórz zapisy</button><button id="closeRegistration" type="button">Zamknij zapisy</button></section>
 <label for="testEmail">Twój adres e-mail do testowego raportu</label><input id="testEmail" type="email" placeholder="twoj@email.pl" autocomplete="email">
 <button id="testDraw" type="button">Próbne losowanie i wyślij raport na mój e-mail</button>
 <button id="draw">Wykonaj właściwe losowanie i wyślij e-maile</button>
@@ -65,7 +65,7 @@ document.querySelector("#testDraw").onclick=async()=>{
  }catch{out.textContent="Błąd połączenia z serwerem.";}
  finally{btn.disabled=false;}
 };
-document.querySelector("#load").onclick=loadPeople;
+async function setRegistration(open){const buttons=[document.querySelector("#openRegistration"),document.querySelector("#closeRegistration")];buttons.forEach(b=>b.disabled=true);try{const r=await fetch("/api/admin/registration",{method:"POST",headers:{...headers(),"Content-Type":"application/json"},body:JSON.stringify({open})});const d=await r.json();out.textContent=d.message||d.error||"Błąd.";await loadRegistration();}catch{out.textContent="Błąd połączenia z serwerem.";}finally{buttons.forEach(b=>b.disabled=false);}}\nasync function loadRegistration(){try{const r=await fetch("/api/admin/registration",{headers:headers()});const d=await r.json();if(!r.ok){document.querySelector("#registrationStatus").textContent=d.error||"Nie udało się odczytać statusu.";return;}document.querySelector("#registrationStatus").textContent=d.open?"Zapisy są OTWARTE — nowe osoby mogą dołączać.":"Zapisy są ZAMKNIĘTE — nowe osoby nie mogą dołączać.";}catch{document.querySelector("#registrationStatus").textContent="Błąd połączenia z serwerem.";}}\ndocument.querySelector("#openRegistration").onclick=()=>setRegistration(true);\ndocument.querySelector("#closeRegistration").onclick=()=>setRegistration(false);\ndocument.querySelector("#load").onclick=async()=>{await loadPeople();await loadRegistration();};
 document.querySelector("#draw").onclick=async()=>{if(!confirm("Wykonać nowe właściwe losowanie? Każde uruchomienie tworzy nowy zestaw par i wysyła nowe e-maile do uczestników. Możesz powtarzać losowanie dowolną liczbę razy. Kontynuować?"))return;const r=await fetch("/api/admin/draw",{method:"POST",headers:headers()}),d=await r.json();out.textContent=d.message||d.error;};
 document.querySelector("#retry").onclick=async()=>{const r=await fetch("/api/admin/retry-emails",{method:"POST",headers:headers()}),d=await r.json();out.textContent=d.message||d.error;};
 </script></main></body></html>
