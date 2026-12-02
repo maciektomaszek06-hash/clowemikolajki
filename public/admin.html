@@ -46,7 +46,9 @@ async function loadPeople(){
  }
 }
 document.querySelector("#testDraw").onclick=async()=>{
- const email=document.querySelector("#testEmail").value.trim();\n if(!email){out.textContent="Najpierw wpisz swój adres e-mail.";return;}\n if(!confirm("Wykonać próbne losowanie i wysłać zbiorczy raport z wszystkimi parami na "+email+"? Uczestnicy nie dostaną wiadomości."))return;
+ const email=document.querySelector("#testEmail").value.trim();
+ if(!email){out.textContent="Najpierw wpisz swój adres e-mail.";return;}
+ if(!confirm("Wykonać próbne losowanie i wysłać zbiorczy raport z wszystkimi parami na "+email+"? Uczestnicy nie dostaną wiadomości."))return;
  const btn=document.querySelector("#testDraw");btn.disabled=true;
  try{
   const r=await fetch("/api/admin/test-draw",{method:"POST",headers:{...headers(),"Content-Type":"application/json"},body:JSON.stringify({email})});
