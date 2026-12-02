@@ -11,10 +11,11 @@
 <h1>Panel organizatora</h1><p>Wpisz hasło organizatora.</p>
 <input id="pw" type="password" placeholder="Hasło organizatora" autocomplete="current-password">
 <button id="load">Pokaż uczestników</button>
-<button id="testDraw" type="button">Próbne losowanie (bez maili)</button>
+<label for="testEmail">Twój adres e-mail do testowego raportu</label><input id="testEmail" type="email" placeholder="twoj@email.pl" autocomplete="email">
+<button id="testDraw" type="button">Próbne losowanie i wyślij raport na mój e-mail</button>
 <button id="draw">Wykonaj właściwe losowanie i wyślij e-maile</button>
 <button id="retry">Ponów niewysłane e-maile</button>
-<p id="out" role="status"></p><p class="hint">Próbne losowanie tylko pokazuje przykładowe pary — nie zapisuje ich, nie zamyka zapisów i nie wysyła e-maili. Możesz usuwać uczestników przed właściwym losowaniem.</p>
+<p id="out" role="status"></p><p class="hint">Próbne losowanie wysyła jeden zbiorczy raport z parami wyłącznie na podany adres organizatora. Uczestnicy nie otrzymują e-maili, wyniki nie są zapisywane, a zapisy pozostają otwarte.</p>
 <section id="testResults" hidden><h2>Wyniki próbnego losowania</h2><ul id="testPairs" class="people"></ul></section>
 <ul id="people" class="people"></ul>
 <script>
@@ -45,10 +46,10 @@ async function loadPeople(){
  }
 }
 document.querySelector("#testDraw").onclick=async()=>{
- if(!confirm("Wykonać próbne losowanie? Wyniki będą widoczne tylko w panelu i nie zostaną zapisane ani wysłane."))return;
+ const email=document.querySelector("#testEmail").value.trim();\n if(!email){out.textContent="Najpierw wpisz swój adres e-mail.";return;}\n if(!confirm("Wykonać próbne losowanie i wysłać zbiorczy raport z wszystkimi parami na "+email+"? Uczestnicy nie dostaną wiadomości."))return;
  const btn=document.querySelector("#testDraw");btn.disabled=true;
  try{
-  const r=await fetch("/api/admin/test-draw",{method:"POST",headers:headers()});
+  const r=await fetch("/api/admin/test-draw",{method:"POST",headers:{...headers(),"Content-Type":"application/json"},body:JSON.stringify({email})});
   const d=await r.json();out.textContent=d.message||d.error||"Błąd.";
   if(r.ok){
    const list=document.querySelector("#testPairs");list.replaceChildren();
