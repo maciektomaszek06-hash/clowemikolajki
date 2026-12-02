@@ -15,7 +15,7 @@
 <button id="testDraw" type="button">Próbne losowanie i wyślij raport na mój e-mail</button>
 <button id="draw">Wykonaj właściwe losowanie i wyślij e-maile</button>
 <button id="retry">Ponów niewysłane e-maile</button>
-<p id="out" role="status"></p><p class="hint">Próbne losowanie wysyła jeden zbiorczy raport wyłącznie na adres organizatora i nie zapisuje wyników. Właściwe losowanie możesz uruchamiać wielokrotnie — każde tworzy nowy zestaw par i wysyła nowe e-maile do uczestników. Po pierwszym właściwym losowaniu zapisy nowych osób pozostają zamknięte.</p>
+<p id="out" role="status"></p><p class="hint">Usuwanie uczestnika jest dostępne również po losowaniu. Usunięcie kasuje jego przydziały ze wszystkich losowań; wysłanych wcześniej e-maili nie można cofnąć.</p><p class="hint">Próbne losowanie wysyła jeden zbiorczy raport wyłącznie na adres organizatora i nie zapisuje wyników. Właściwe losowanie możesz uruchamiać wielokrotnie — każde tworzy nowy zestaw par i wysyła nowe e-maile do uczestników. Po pierwszym właściwym losowaniu zapisy nowych osób pozostają zamknięte.</p>
 <section id="testResults" hidden><h2>Wyniki próbnego losowania</h2><ul id="testPairs" class="people"></ul></section>
 <ul id="people" class="people"></ul>
 <script>
@@ -34,7 +34,7 @@ async function loadPeople(){
   const info=document.createElement("span");info.className="person-info";info.textContent=p.name+" — "+p.email;
   const btn=document.createElement("button");btn.className="delete";btn.textContent="Usuń";
   btn.addEventListener("click",async()=>{
-   if(!confirm("Czy na pewno usunąć uczestnika "+p.name+" ("+p.email+")? Tej operacji nie można cofnąć."))return;
+   if(!confirm("Czy na pewno usunąć uczestnika "+p.name+" ("+p.email+")? Zostaną też usunięte wszystkie jego przydziały ze wszystkich losowań. Wysłanych e-maili nie da się cofnąć. Tej operacji nie można cofnąć."))return;
    btn.disabled=true;
    try{
     const response=await fetch("/api/admin/participants/"+encodeURIComponent(p.id),{method:"DELETE",headers:headers()});
