@@ -15,7 +15,7 @@
 <button id="testDraw" type="button">Próbne losowanie i wyślij raport na mój e-mail</button>
 <button id="draw">Wykonaj właściwe losowanie i wyślij e-maile</button>
 <button id="retry">Ponów niewysłane e-maile</button>
-<p id="out" role="status"></p><p class="hint">Próbne losowanie wysyła jeden zbiorczy raport z parami wyłącznie na podany adres organizatora. Uczestnicy nie otrzymują e-maili, wyniki nie są zapisywane, a zapisy pozostają otwarte.</p>
+<p id="out" role="status"></p><p class="hint">Próbne losowanie wysyła jeden zbiorczy raport wyłącznie na adres organizatora i nie zapisuje wyników. Właściwe losowanie możesz uruchamiać wielokrotnie — każde tworzy nowy zestaw par i wysyła nowe e-maile do uczestników. Po pierwszym właściwym losowaniu zapisy nowych osób pozostają zamknięte.</p>
 <section id="testResults" hidden><h2>Wyniki próbnego losowania</h2><ul id="testPairs" class="people"></ul></section>
 <ul id="people" class="people"></ul>
 <script>
@@ -66,6 +66,6 @@ document.querySelector("#testDraw").onclick=async()=>{
  finally{btn.disabled=false;}
 };
 document.querySelector("#load").onclick=loadPeople;
-document.querySelector("#draw").onclick=async()=>{if(!confirm("Losowanie jest nieodwracalne. Kontynuować?"))return;const r=await fetch("/api/admin/draw",{method:"POST",headers:headers()}),d=await r.json();out.textContent=d.message||d.error;};
+document.querySelector("#draw").onclick=async()=>{if(!confirm("Wykonać nowe właściwe losowanie? Każde uruchomienie tworzy nowy zestaw par i wysyła nowe e-maile do uczestników. Możesz powtarzać losowanie dowolną liczbę razy. Kontynuować?"))return;const r=await fetch("/api/admin/draw",{method:"POST",headers:headers()}),d=await r.json();out.textContent=d.message||d.error;};
 document.querySelector("#retry").onclick=async()=>{const r=await fetch("/api/admin/retry-emails",{method:"POST",headers:headers()}),d=await r.json();out.textContent=d.message||d.error;};
 </script></main></body></html>
