@@ -11,9 +11,11 @@
 <h1>Panel organizatora</h1><p>Wpisz hasło organizatora.</p>
 <input id="pw" type="password" placeholder="Hasło organizatora" autocomplete="current-password">
 <button id="load">Pokaż uczestników</button>
-<button id="draw">Losuj i wyślij e-maile</button>
+<button id="testDraw" type="button">Próbne losowanie (bez maili)</button>
+<button id="draw">Wykonaj właściwe losowanie i wyślij e-maile</button>
 <button id="retry">Ponów niewysłane e-maile</button>
-<p id="out" role="status"></p><p class="hint">Możesz usuwać uczestników przed losowaniem. Po losowaniu lista zostaje zablokowana, aby nie zmieniać wyników.</p>
+<p id="out" role="status"></p><p class="hint">Próbne losowanie tylko pokazuje przykładowe pary — nie zapisuje ich, nie zamyka zapisów i nie wysyła e-maili. Możesz usuwać uczestników przed właściwym losowaniem.</p>
+<section id="testResults" hidden><h2>Wyniki próbnego losowania</h2><ul id="testPairs" class="people"></ul></section>
 <ul id="people" class="people"></ul>
 <script>
 const pw=()=>document.querySelector("#pw").value;
@@ -42,6 +44,24 @@ async function loadPeople(){
   li.append(info,btn);people.append(li);
  }
 }
+document.querySelector("#testDraw").onclick=async()=>{
+ if(!confirm("Wykonać próbne losowanie? Wyniki będą widoczne tylko w panelu i nie zostaną zapisane ani wysłane."))return;
+ const btn=document.querySelector("#testDraw");btn.disabled=true;
+ try{
+  const r=await fetch("/api/admin/test-draw",{method:"POST",headers:headers()});
+  const d=await r.json();out.textContent=d.message||d.error||"Błąd.";
+  if(r.ok){
+   const list=document.querySelector("#testPairs");list.replaceChildren();
+   for(const pair of d.assignments){
+    const li=document.createElement("li");li.className="person";
+    const span=document.createElement("span");span.textContent=pair.giver+" → "+pair.receiver;
+    li.append(span);list.append(li);
+   }
+   document.querySelector("#testResults").hidden=false;
+  }
+ }catch{out.textContent="Błąd połączenia z serwerem.";}
+ finally{btn.disabled=false;}
+};
 document.querySelector("#load").onclick=loadPeople;
 document.querySelector("#draw").onclick=async()=>{if(!confirm("Losowanie jest nieodwracalne. Kontynuować?"))return;const r=await fetch("/api/admin/draw",{method:"POST",headers:headers()}),d=await r.json();out.textContent=d.message||d.error;};
 document.querySelector("#retry").onclick=async()=>{const r=await fetch("/api/admin/retry-emails",{method:"POST",headers:headers()}),d=await r.json();out.textContent=d.message||d.error;};
