@@ -1,4 +1,4 @@
-const form=document.querySelector("#joinForm"),msg=document.querySelector("#message"),count=document.querySelector("#count");
-async function status(){try{const r=await fetch("/api/status"),d=await r.json();if(r.ok)count.textContent=d.count??"—";}catch{}}
+const form=document.querySelector("#joinForm"),msg=document.querySelector("#message"),count=document.querySelector("#count");\nconst joinButton=form.querySelector("button");
+async function status(){try{const r=await fetch("/api/status"),d=await r.json();if(r.ok){count.textContent=d.count??"—";form.hidden=d.registrationOpen===false;if(!d.registrationOpen){msg.textContent="Zapisy są zamknięte. Organizator może je ponownie otworzyć.";}}}catch{}}
 form.addEventListener("submit",async e=>{e.preventDefault();msg.textContent="Chwilka, zapisujemy…";const b=form.querySelector("button"),f=new FormData(form);b.disabled=true;try{const r=await fetch("/api/join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.get("name"),email:f.get("email"),wishlist:f.get("wishlist"),consent:f.get("consent")==="on"})}),d=await r.json();if(!r.ok)throw Error(d.error||"Coś poszło nie tak.");msg.textContent="Jesteś na liście! 🎁 Szczegóły losowania dostaniesz e-mailem.";form.reset();await status();}catch(e){msg.textContent=e.message;}finally{b.disabled=false;}});
 status();
